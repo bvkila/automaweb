@@ -16,6 +16,7 @@ from selenium.common.exceptions import (
     ElementClickInterceptedException,
     ElementNotInteractableException,
     StaleElementReferenceException,
+    TimeoutException,
 )
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.edge.options import Options as EdgeOptions
@@ -110,18 +111,26 @@ class Navegador:
                     ElementClickInterceptedException,
                     ElementNotInteractableException,
                     StaleElementReferenceException,
+                    AttributeError, # o Edge às vezes devolve o elemento como None durante a navegação
                 )
+                xpath = args[1] if len(args) > 1 else kwargs.get('xpath')
                 while tentativas < limite:
                     try:
                         return func(*args, **kwargs)
                     except excecoes_ignoradas as e:
                         tentativas += 1
                         if tentativas == limite:
-                            logger.warning(f"Limite de tentativas excedido ao executar '{func.__name__}': {e}")
+                            logger.warning(f"Limite de tentativas excedido ao executar '{func.__name__}' ({xpath}): {e}")
                             raise
                         time.sleep(delay)
+                    except TimeoutException as e:
+                        if not e.msg:
+                            e.msg = f"Tempo esgotado aguardando o elemento: {xpath}"
+                        logger.debug(f"Erro ao executar '{func.__name__}': {e.msg}")
+                        raise
                     except Exception as e:
-                        logger.error(f"Erro ao executar '{func.__name__}': {e}")
+                        # quem chamou decide se é erro; aqui só registra o detalhe
+                        logger.debug(f"Erro ao executar '{func.__name__}' ({xpath}): {e}")
                         raise
                 return None
             return wrapper
