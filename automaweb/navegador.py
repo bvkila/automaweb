@@ -175,7 +175,7 @@ class Navegador:
             self.wait = WebDriverWait(self.driver, tempo_wait)
 
         except Exception as e:
-            logger.error(f"Erro ao iniciar o driver ({self.navegador}): {e}")
+            logger.debug(f"Erro ao iniciar o driver ({self.navegador}): {e}")
             raise
 
     def abrir_driver_undetected(self, headless: bool = False, tempo_wait: int = 10, caminho_driver: str = None, caminho_edge_linux: str = '/usr/bin/microsoft-edge'):
@@ -229,7 +229,7 @@ class Navegador:
                 self.abrir_driver()
 
         except Exception as e:
-            logger.error(f"Erro ao iniciar o driver undetected: {e}")
+            logger.debug(f"Erro ao iniciar o driver undetected: {e}")
             raise
 
     # --- NAVEGAÇÃO ---
@@ -245,7 +245,7 @@ class Navegador:
         try:
             self.driver.get(url)
         except Exception as e:
-            logger.error(f"Erro ao abrir URL: {e}")
+            logger.debug(f"Erro ao abrir URL: {e}")
             raise
 
     @_verifica_driver
@@ -260,7 +260,7 @@ class Navegador:
             self.driver.switch_to.new_window('tab')
             self.driver.get(url)
         except Exception as e:
-            logger.error(f"Erro ao abrir nova aba: {e}")
+            logger.debug(f"Erro ao abrir nova aba: {e}")
             raise
 
     @_verifica_driver
@@ -275,7 +275,7 @@ class Navegador:
             abas = self.driver.window_handles
             self.driver.switch_to.window(abas[indice])
         except Exception as e:
-            logger.error(f"Erro ao mudar para a aba {indice}: {e}")
+            logger.debug(f"Erro ao mudar para a aba {indice}: {e}")
             raise
 
     @_verifica_driver
@@ -286,7 +286,7 @@ class Navegador:
             if len(self.driver.window_handles) > 0:
                 self.driver.switch_to.window(self.driver.window_handles[-1])
         except Exception as e:
-            logger.error(f"Erro ao fechar aba: {e}")
+            logger.debug(f"Erro ao fechar aba: {e}")
             raise
 
     @_verifica_driver
@@ -295,7 +295,7 @@ class Navegador:
         try:
             self.driver.refresh()
         except Exception as e:
-            logger.error(f"Erro ao recarregar a página: {e}")
+            logger.debug(f"Erro ao recarregar a página: {e}")
             raise
 
     @_verifica_driver
@@ -304,7 +304,7 @@ class Navegador:
         try:
             self.driver.quit()
         except Exception as e:
-            logger.error(f"Erro ao fechar o driver: {e}")
+            logger.debug(f"Erro ao fechar o driver: {e}")
             raise
 
     # --- INTERAÇÕES COM A PÁGINA ---
@@ -338,7 +338,7 @@ class Navegador:
             elemento = self.driver.find_element(By.XPATH, xpath)
             self.driver.execute_script("arguments[0].click();", elemento)
         except Exception as e:
-            logger.error(f"Erro ao clicar via script: {e}")
+            logger.debug(f"Erro ao clicar via script: {e}")
             raise
 
     def clicar_forcado(self, xpath: str):
@@ -501,7 +501,7 @@ class Navegador:
             elemento = self.driver.find_element(By.XPATH, xpath)
             return self.driver.execute_script("return arguments[0].textContent;", elemento)
         except Exception as e:
-            logger.error(f"Erro ao obter texto via script: {e}")
+            logger.debug(f"Erro ao obter texto via script: {e}")
             raise
 
     @_repetir_por_interceptacao()
@@ -595,7 +595,7 @@ class Navegador:
         try:
             self.driver.save_screenshot(os.path.join(os.path.expanduser("~"), "Downloads", f"{nome_arquivo}.png"))
         except Exception as e:
-            logger.error(f"Erro ao tirar screenshot: {e}")
+            logger.debug(f"Erro ao tirar screenshot: {e}")
             raise
 
     # --- IFRAME ---
@@ -611,7 +611,7 @@ class Navegador:
         try:
             self.wait.until(EC.frame_to_be_available_and_switch_to_it((By.XPATH, xpath)))
         except Exception as e:
-            logger.error(f"Erro ao entrar no iframe: {e}")
+            logger.debug(f"Erro ao entrar no iframe: {e}")
             raise
 
     @_verifica_driver
@@ -620,7 +620,7 @@ class Navegador:
         try:
             self.driver.switch_to.default_content()
         except Exception as e:
-            logger.error(f"Erro ao sair do iframe: {e}")
+            logger.debug(f"Erro ao sair do iframe: {e}")
             raise
 
     # --- COOKIES ---
@@ -651,7 +651,7 @@ class Navegador:
             with open(nome_arquivo, 'w') as arquivo:
                 json.dump(cookies, arquivo, indent=4)
         except Exception as e:
-            logger.error(f"Erro ao salvar cookies: {e}")
+            logger.debug(f"Erro ao salvar cookies: {e}")
             raise
 
     @_verifica_driver
@@ -686,7 +686,7 @@ class Navegador:
             logger.warning(f"Arquivo '{nome_arquivo}' não existe. Faça o login manual primeiro.")
 
         except Exception as e:
-            logger.error(f"Erro ao carregar cookies: {e}")
+            logger.debug(f"Erro ao carregar cookies: {e}")
             raise
 
     # --- MÍDIA ---
@@ -806,7 +806,7 @@ class Navegador:
             elemento = self.wait.until(EC.element_to_be_clickable((By.XPATH, xpath)))
             return elemento.is_selected()
         except Exception as e:
-            logger.error(f"Erro ao verificar se o elemento esta selecionado: {e}")
+            logger.debug(f"Erro ao verificar se o elemento esta selecionado: {e}")
             raise
 
     @_verifica_driver
@@ -824,7 +824,7 @@ class Navegador:
             elemento = self.wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
             return elemento.is_enabled()
         except Exception as e:
-            logger.error(f"Erro ao verificar se o elemento esta habilitado: {e}")
+            logger.debug(f"Erro ao verificar se o elemento esta habilitado: {e}")
             raise
 
     @_verifica_driver
@@ -897,7 +897,7 @@ class Navegador:
             valor_atual = self.obter_atributo(xpath, 'value')
             return valor_atual == texto_esperado
         except Exception as e:
-            logger.error(f"Erro ao verificar o texto digitado: {e}")
+            logger.debug(f"Erro ao verificar o texto digitado: {e}")
             raise
 
     @_verifica_driver
@@ -916,7 +916,7 @@ class Navegador:
             texto_atual = self.obter_texto_selecionado(xpath)
             return texto_atual == texto_esperado
         except Exception as e:
-            logger.error(f"Erro ao verificar o select: {e}")
+            logger.debug(f"Erro ao verificar o select: {e}")
             raise
 
     @_verifica_driver
@@ -934,5 +934,5 @@ class Navegador:
             elemento = self.wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
             return Select(elemento).first_selected_option.text
         except Exception as e:
-            logger.error(f"Erro ao obter o texto selecionado: {e}")
+            logger.debug(f"Erro ao obter o texto selecionado: {e}")
             raise
